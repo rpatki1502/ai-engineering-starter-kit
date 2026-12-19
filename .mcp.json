@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "engineering-standards": {
+      "command": "aikit",
+      "args": ["mcp", "--standards-dir", "standards"]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aikit"
+version = "0.1.0"
+description = "Evals, an MCP standards server and CI quality gates for teams that build software with AI coding agents"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Raghavendra Patki" }]
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=2.4,<3"]
+claude = ["anthropic>=2.0"]
+dev = ["mcp>=2.4,<3", "pytest>=8", "pytest-cov>=5", "ruff>=0.6"]
+
+[project.scripts]
+aikit = "aikit.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aikit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=aikit --cov-report=term-missing --cov-fail-under=85"
+
+[tool.coverage.run]
+omit = ["src/aikit/evals/judge.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

@@ -1,0 +1,62 @@
+# Eval gate for an LLM feature. Copy to .github/workflows/ and adjust the paths.
+#
+# - The stand-in suite runs on every pull request: free, deterministic, catches broken wiring.
+# - The real suite runs only when prompts, tools or model settings change, or by hand,
+#   because every case is a billed API call. It posts the report as a job summary.
+#
+# Add ANTHROPIC_API_KEY as a repository secret for the real suite.
+name: llm-eval-gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stand-in:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "git+https://github.com/rpatki1502/ai-engineering-starter-kit"
+      - run: >
+          aikit eval evals/assistant/cases.jsonl
+          --target evals/assistant/target.py:stub --min-pass 1.0
+
+  real:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did prompts, tools or model settings change?
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "origin/${{ github.base_ref }}...HEAD" \
+              | grep -qE '^(prompts/|evals/|src/ai/)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.changed.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+      - if: steps.changed.outputs.run == 'true'
+        run: pip install "aikit[claude] @ git+https://github.com/rpatki1502/ai-engineering-starter-kit"
+      - name: Real model, three runs per case
+        if: steps.changed.outputs.run == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          aikit eval evals/assistant/cases.jsonl --target evals/assistant/target.py:real \
+            --repeat 3 --min-pass 0.95 --judge claude --report-dir eval-report \
+            --price-in 4 --price-out 20  # Claude Opus 5.5 list prices in USD per million tokens
+      - if: always() && steps.changed.outputs.run == 'true'
+        run: cat eval-report/report.md >> "$GITHUB_STEP_SUMMARY"

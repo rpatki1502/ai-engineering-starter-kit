@@ -1,0 +1,47 @@
+# Quality gates for a Node / TypeScript app. Copy to .github/workflows/ and adjust the paths.
+# Every check here runs on every pull request, so an AI agent cannot merge work that skips one.
+name: quality-gates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: . # e.g. apps/web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npx eslint .
+      - name: Unit tests
+        run: npx vitest run
+      - name: Dependencies have no high-severity advisories
+        run: npm audit --omit=dev --audit-level=high
+      - name: Production build
+        run: npm run build
+      - uses: actions/setup-python@v5
+        if: github.event_name == 'pull_request'
+        with:
+          python-version: "3.12"
+      - name: No secrets, and a reviewable size
+        if: github.event_name == 'pull_request'
+        run: |
+          pip install "git+https://github.com/rpatki1502/ai-engineering-starter-kit"
+          git diff "origin/${{ github.base_ref }}...HEAD" | aikit scan-diff -
+          git diff "origin/${{ github.base_ref }}...HEAD" | aikit pr-size - --max-lines 400
