@@ -2,7 +2,7 @@
 
 A working kit for teams that build software with AI coding agents (Claude Code, Cursor, Copilot): **evals** for LLM features, an **MCP server** that gives agents the team's standards, **CI gates** that agents cannot skip, and the **skills and templates** that keep every agent session working to the same bar.
 
-I built it from what I used to ship five products in 2026 as a solo developer directing Claude Code: about 2,150 commits, with four apps live on the web. It is the part of that work I can share publicly.
+I built it from what I used to ship four live products in 2026 as a solo developer directing Claude Code, with about 2,150 commits across my projects. It is the part of that work I can share publicly.
 
 | Part | What it does | Where |
 |---|---|---|
