@@ -105,7 +105,7 @@ Those repositories are private. I'm happy to walk through any of them on a call.
 
 ## About me
 
-I'm Raghavendra Patki, a senior software engineer with ten years of Java and Spring Boot work at Verizon and BNY Mellon. I'm looking for a role where AI agents do most of the typing and I own the outcome: forward deployed engineering, AI enablement, or a founding engineer role. [LinkedIn](https://www.linkedin.com/in/raghavendra-p-2a4404139)
+I'm Raghavendra Patki, a senior software engineer with ten years of Java and Spring Boot work at CVS Pharmacy, Verizon and BNY Mellon. I'm looking for a role where AI agents do most of the typing and I own the outcome: forward deployed engineering, AI enablement, or a founding engineer role. [LinkedIn](https://www.linkedin.com/in/raghavendra-patki-2a4404139)
 
 This kit was itself built with Claude Code, using the method in [docs/METHOD.md](docs/METHOD.md).
 
